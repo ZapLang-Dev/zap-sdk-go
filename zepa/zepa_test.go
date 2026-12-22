@@ -1,13 +1,13 @@
-package zap
+package zepa
 
 import "testing"
 
 func TestParseCheckV1AndLegacy(t *testing.T) {
-	r, err := ParseCheckJSON(`{"ok":false,"schema":"zap.check","schema_version":1,"diagnostics":[{"code":"ZAP-TYPE-001","severity":"error","file":"main.zp","line":1,"column":1,"message":"mismatch"}]}`)
-	if err != nil || r.OK || *r.Diagnostics[0].Code != "ZAP-TYPE-001" {
+	r, err := ParseCheckJSON(`{"ok":false,"schema":"zepa.check","schema_version":1,"diagnostics":[{"code":"ZEPA-TYPE-001","severity":"error","file":"main.zp","line":1,"column":1,"message":"mismatch"}]}`)
+	if err != nil || r.OK || *r.Diagnostics[0].Code != "ZEPA-TYPE-001" {
 		t.Fatalf("v1: %+v %v", r, err)
 	}
-	r, err = ParseCheckJSON(`{"ok":false,"code":"ZAP-TYPE-001","line":2,"message":"mismatch"}`)
+	r, err = ParseCheckJSON(`{"ok":false,"code":"ZEPA-TYPE-001","line":2,"message":"mismatch"}`)
 	if err != nil || r.SchemaVersion != nil || *r.Diagnostics[0].Line != 2 {
 		t.Fatalf("legacy: %+v %v", r, err)
 	}

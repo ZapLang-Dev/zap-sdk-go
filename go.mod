@@ -1,3 +1,3 @@
-module github.com/ZapLang-Dev/zap-sdk-go
+module github.com/ZepaLang-Dev/zepa-sdk-go
 
 go 1.22

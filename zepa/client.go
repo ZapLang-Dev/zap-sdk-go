@@ -1,8 +1,8 @@
-// Package zap is a zero-dependency wrapper around the zap CLI plus an
+// Package zepa is a zero-dependency wrapper around the zepa CLI plus an
 // AI-agent tool registry (deny-by-default permissions, audit log v1).
-// Requires a zap binary. The agent registry governs calls made through
+// Requires a zepa binary. The agent registry governs calls made through
 // it only; it is not an OS sandbox.
-package zap
+package zepa
 
 import (
 	"bytes"
@@ -54,7 +54,7 @@ func (e *CliError) Error() string { return e.Message }
 func ParseCheckJSON(text string) (*CheckResult, error) {
 	var probe map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(text), &probe); err != nil {
-		return nil, &CliError{Message: "zap check --json did not return JSON", Stdout: text}
+		return nil, &CliError{Message: "zepa check --json did not return JSON", Stdout: text}
 	}
 	if _, ok := probe["diagnostics"]; ok {
 		var r CheckResult
@@ -93,7 +93,7 @@ type Client struct {
 }
 
 func NewClient() *Client {
-	return &Client{Binary: "zap", Timeout: 30 * time.Second, MaxOutputBytes: 8 << 20}
+	return &Client{Binary: "zepa", Timeout: 30 * time.Second, MaxOutputBytes: 8 << 20}
 }
 
 func (c *Client) RunRaw(ctx context.Context, args ...string) (*RawResult, error) {
@@ -105,23 +105,23 @@ func (c *Client) RunRaw(ctx context.Context, args ...string) (*RawResult, error)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()
 	if ctx.Err() == context.DeadlineExceeded {
-		return nil, &CliError{Message: fmt.Sprintf("zap %s timed out after %s", args[0], c.Timeout)}
+		return nil, &CliError{Message: fmt.Sprintf("zepa %s timed out after %s", args[0], c.Timeout)}
 	}
 	if stdout.Len()+stderr.Len() > c.MaxOutputBytes {
-		return nil, &CliError{Message: fmt.Sprintf("zap %s output exceeded %d bytes", args[0], c.MaxOutputBytes)}
+		return nil, &CliError{Message: fmt.Sprintf("zepa %s output exceeded %d bytes", args[0], c.MaxOutputBytes)}
 	}
 	code := 0
 	if err != nil {
 		if ee, ok := err.(*exec.ExitError); ok {
 			code = ee.ExitCode()
 		} else {
-			return nil, &CliError{Message: fmt.Sprintf("cannot start zap binary %q: %v", c.Binary, err)}
+			return nil, &CliError{Message: fmt.Sprintf("cannot start zepa binary %q: %v", c.Binary, err)}
 		}
 	}
 	return &RawResult{Code: code, Stdout: stdout.String(), Stderr: stderr.String()}, nil
 }
 
-// Check runs `zap check --json <path>`; exit 2 (usage) is an error,
+// Check runs `zepa check --json <path>`; exit 2 (usage) is an error,
 // exit 1 (diagnostics) is data in the result.
 func (c *Client) Check(ctx context.Context, path string) (*CheckResult, error) {
 	if path == "" {
@@ -132,7 +132,7 @@ func (c *Client) Check(ctx context.Context, path string) (*CheckResult, error) {
 		return nil, err
 	}
 	if r.Code == 2 {
-		return nil, &CliError{Message: "zap check usage error", Code: 2, Stdout: r.Stdout, Stderr: r.Stderr}
+		return nil, &CliError{Message: "zepa check usage error", Code: 2, Stdout: r.Stdout, Stderr: r.Stderr}
 	}
 	result, err := ParseCheckJSON(r.Stdout)
 	if err != nil {
@@ -199,7 +199,7 @@ func (c *Client) Version(ctx context.Context) (string, error) {
 		return "", err
 	}
 	if r.Code != 0 {
-		return "", &CliError{Message: "zap --version failed", Code: r.Code, Stdout: r.Stdout, Stderr: r.Stderr}
+		return "", &CliError{Message: "zepa --version failed", Code: r.Code, Stdout: r.Stdout, Stderr: r.Stderr}
 	}
 	return string(bytes.TrimSpace([]byte(r.Stdout))), nil
 }

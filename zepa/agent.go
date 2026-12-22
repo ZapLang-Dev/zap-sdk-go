@@ -1,4 +1,4 @@
-package zap
+package zepa
 
 import (
 	"crypto/sha256"
