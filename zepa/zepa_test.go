@@ -48,3 +48,9 @@ func TestGrantCovers(t *testing.T) {
 		t.Fatal("sibling must not match")
 	}
 }
+
+func TestDefaultBinaryIsZepa(t *testing.T) {
+	if NewClient().Binary != "zepa" {
+		t.Fatal("default binary must be zepa")
+	}
+}

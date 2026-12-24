@@ -87,6 +87,7 @@ func ParseCheckJSON(text string) (*CheckResult, error) {
 
 type Client struct {
 	Binary         string
+	BinaryArgs     []string // extra args before the subcommand (wrappers/tests)
 	Timeout        time.Duration
 	MaxOutputBytes int
 	Dir            string
@@ -99,7 +100,7 @@ func NewClient() *Client {
 func (c *Client) RunRaw(ctx context.Context, args ...string) (*RawResult, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.Timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, c.Binary, args...) // no shell
+	cmd := exec.CommandContext(ctx, c.Binary, append(append([]string{}, c.BinaryArgs...), args...)...) // no shell
 	cmd.Dir = c.Dir
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
